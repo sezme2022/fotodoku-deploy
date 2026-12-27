@@ -1,0 +1,47 @@
+name: Stable-Images übernehmen
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+concurrency: stable-images
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Freigegebene Versionsnummern und Prüfsummen abgleichen
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess, urllib.request
+          path = pathlib.Path('docker-compose.yml')
+          text = path.read_text()
+          repo = 'sezme2022/fotodoku'
+          prefix = 'docker.io/' + repo + ':'
+          match = re.search(re.escape(prefix)+r'(\d+\.\d+\.\d+)@(sha256:[0-9a-f]{64})',text)
+          def number(s):
+              return tuple(map(int,s.split('.')))
+          with urllib.request.urlopen('https://hub.docker.com/v2/repositories/'+repo+'/tags/?page_size=100',timeout=30) as r:
+              tags = json.load(r)['results']
+          release = max((x for x in tags if re.fullmatch(r'\d+\.\d+\.\d+',x['name'])),key=lambda x:number(x['name']))
+          version = release['name']
+          digest = release['digest']
+          if not re.fullmatch('sha256:[a-f0-9]{64}',digest):
+              raise ValueError('Ungültiger Digest')
+          if number(version)<=number(match[1]):
+              print('Bereits aktuell:',match[1])
+              exit()
+          image = prefix+version+'@'+digest
+          subprocess.run(['docker','pull','--platform','linux/amd64',image],check=True)
+          config = json.loads(subprocess.check_output(['docker','image','inspect',repo+'@'+digest]))[0]
+          revision = config['Config']['Labels']['org.opencontainers.image.revision']
+          if not re.fullmatch('[a-f0-9]{40}',revision) or config['Architecture']!='amd64':
+              raise ValueError('Unerwartete Version')
+          text=text.replace(match[0],image).replace('version: "'+match[1]+'"','version: "'+version+'"')
+          text=re.sub(r'APP_REVISION: "[a-f0-9]{40}"','APP_REVISION: "'+revision+'"',text)
+          path.write_text(text)
+          subprocess.run(['docker','compose','config','-q'],check=True)
+          subprocess.run(['git','-c','user.name=FotoDoku Releases','-c','user.email=sezme2022@users.noreply.github.com','commit','-m','Stable '+version,'--',str(path)],check=True)
+          subprocess.run(['git','push','origin','HEAD:main'],check=True)
+          PY

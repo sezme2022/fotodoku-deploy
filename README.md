@@ -5,7 +5,7 @@ Fotodokumentationen im Browser erstellen. Die Installation benötigt Docker Stan
 ## Schnellstart
 
 1. In Portainer unter **Stacks → Add stack → Repository** einen Stack namens `fotodoku` anlegen. Die HTTPS-Adresse dieses öffentlichen Repositorys kopieren und ohne Anmeldung eintragen. Branch `refs/heads/main`, Compose-Datei `docker-compose.yml`.
-2. **GitOps updates** einschalten. **Polling** wählen, beispielsweise alle 30 Minuten. Die Option zum erzwungenen Neuaufsetzen ausgeschaltet lassen. **Deploy the stack** wählen.
+2. **GitOps updates** einschalten. **Polling** wählen, beispielsweise alle 30 Minuten. Die Option zum erzwungenen Neuaufsetzen ausgeschaltet lassen. **Deploy the stack** wählen. Falls Portainer die Git-Quellen separat verwaltet, unter **GitOps → Sources → fotodoku-deploy → Settings → Edit** auch **Enable polling** aktivieren und das Intervall speichern.
 3. Im Stack das Protokoll des Containers **setup** öffnen. Der erfolgreiche Abschluss mit Exit-Code 0 ist normal. Setup-Code vertraulich behandeln und den SHA-256-Fingerabdruck des Zertifikats prüfen.
 4. Die Serveradresse im Browser über HTTPS an Port **18125** öffnen. Beim selbstsignierten Zertifikat vor der Eingabe den Fingerabdruck abgleichen. Unter **Einrichtung** den Setup-Code als aktuelles Passwort verwenden und ein eigenes Konfigurationspasswort festlegen.
 5. **Lizenz beantragen oder verlängern** öffnen, den Mailentwurf um den Empfänger ergänzen oder die Registrierung dem Anbieter übergeben. Nach Freigabe mit dem Konfigurationspasswort die Aktivierungsdatei einspielen. Anschließend Logo, Firmenanschrift, Überschrift und Farbe speichern.
