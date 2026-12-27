@@ -1,0 +1,19 @@
+# FotoDoku PDF
+
+Fotodokumentationen im Browser erstellen. Die Installation benötigt Docker Standalone auf Linux AMD64, Portainer und eine Internetverbindung für Lizenzprüfung und Updates. Nur im geschützten internen Netz betreiben. Der HTTPS-Port ist standardmäßig auf allen Host-Schnittstellen erreichbar.
+
+## Schnellstart
+
+1. In Portainer unter **Stacks → Add stack → Repository** einen Stack namens `fotodoku` anlegen. Die HTTPS-Adresse dieses öffentlichen Repositorys kopieren und ohne Anmeldung eintragen. Branch `refs/heads/main`, Compose-Datei `docker-compose.yml`.
+2. **GitOps updates** einschalten. **Polling** wählen, beispielsweise alle 30 Minuten. Die Option zum erzwungenen Neuaufsetzen ausgeschaltet lassen. **Deploy the stack** wählen.
+3. Im Stack das Protokoll des Containers **setup** öffnen. Der erfolgreiche Abschluss mit Exit-Code 0 ist normal. Setup-Code vertraulich behandeln und den SHA-256-Fingerabdruck des Zertifikats prüfen.
+4. Die Serveradresse im Browser über HTTPS an Port **18125** öffnen. Beim selbstsignierten Zertifikat vor der Eingabe den Fingerabdruck abgleichen. Unter **Einrichtung** den Setup-Code als aktuelles Passwort verwenden und ein eigenes Konfigurationspasswort festlegen.
+5. **Lizenz beantragen oder verlängern** öffnen, den Mailentwurf um den Empfänger ergänzen oder die Registrierung dem Anbieter übergeben. Nach Freigabe mit dem Konfigurationspasswort die Aktivierungsdatei einspielen. Anschließend Logo, Firmenanschrift, Überschrift und Farbe speichern.
+
+Das Zertifikat gilt ein Jahr. Bei Änderungen des Servers oder vor Ablauf ein passendes Zertifikat bereitstellen. Optional lassen sich der veröffentlichte Port über `HTTPS_PORT` und der Empfänger für Anfragen über `LICENSE_EMAIL` einstellen.
+
+## Updates und Daten
+
+Der Stack verwendet festgelegte Image-Prüfsummen. Portainer übernimmt neue Freigaben über Änderungen an der Compose-Datei. Während eines Updates kann die Anwendung kurz ausfallen. Den Stacknamen beibehalten, die benannten Volumes sichern und bei Updates erhalten. Sie enthalten auch vertrauliche Aktivierungsdaten.
+
+Der öffentliche Download umfasst keine Lizenz. Die Nutzung der Software erfordert eine Freigabe für die jeweilige Installation.

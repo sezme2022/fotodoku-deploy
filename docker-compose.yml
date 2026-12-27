@@ -1,0 +1,81 @@
+x-app: &app
+  image: docker.io/sezme2022/fotodoku:0.5.2@sha256:dbcf3667466af0cd9773f7719c1af650743339c27ad9db4aab86c0fbf1bb7f00
+  platform: linux/amd64
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+
+services:
+  setup:
+    <<: *app
+    user: "0:0"
+    restart: "no"
+    network_mode: host
+    cap_add: [CHOWN]
+    command: ["python", "-B", "-c", "import bootstrap; bootstrap.initialize()"]
+    volumes:
+      - runtime:/runtime
+      - settings:/state
+      - activation:/activation
+      - credentials:/credentials
+      - confirmed:/online
+      - tls:/tls
+      - gateway-config:/gateway
+
+  web:
+    <<: *app
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      APP_CHANNEL: stable
+      APP_REVISION: "fe7ed323bf9f83c8805bc5079a37c410d9d3ec4f"
+      LICENSE_EMAIL: "${LICENSE_EMAIL:-}"
+    volumes:
+      - runtime:/runtime:ro
+      - settings:/state
+      - confirmed:/online:ro
+      - activation:/activation
+    tmpfs:
+      - /tmp:size=700m,mode=1777
+    mem_limit: 2300m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8080/status',timeout=4)"]
+      interval: 30s
+      start_period: 15s
+      timeout: 5s
+      retries: 3
+
+  license:
+    <<: *app
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    command: ["python", "-B", "-c", "import online; online.run()"]
+    environment:
+      LICENSE_URL: https://lic.vitesse-it.de/v1.php
+    volumes:
+      - credentials:/credentials
+      - activation:/activation
+      - confirmed:/online
+
+  gateway:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "${HTTPS_PORT:-18125}:443"
+    volumes:
+      - tls:/tls:ro
+      - gateway-config:/etc/nginx/conf.d:ro
+volumes:
+  settings:
+  runtime:
+  confirmed:
+  credentials:
+  activation:
+  tls:
+  gateway-config:
