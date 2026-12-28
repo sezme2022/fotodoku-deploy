@@ -1,5 +1,5 @@
 x-app: &app
-  image: docker.io/sezme2022/fotodoku:0.5.4@sha256:1db0e86d1ab666dd09fd2ca6e6d4290e0c3baf9cb204ee7af4c497c730b6f294
+  image: docker.io/sezme2022/fotodoku:0.5.5@sha256:39e03efb4d2978add8e0fe1eba1563b20ececa5e59a0d2a7d563f41d11f6e928
   platform: linux/amd64
   read_only: true
   cap_drop: [ALL]
@@ -25,14 +25,14 @@ services:
 
   web:
     labels:
-      org.opencontainers.image.version: "0.5.4"
+      org.opencontainers.image.version: "0.5.5"
     <<: *app
     depends_on:
       setup:
         condition: service_completed_successfully
     environment:
       APP_CHANNEL: stable
-      APP_REVISION: "445d9368015c1a026412ab1c0cad81a25a446d07"
+      APP_REVISION: "31a4a1fd7b0eec981e26ed6a856ad1ebc3047a6e"
       LICENSE_EMAIL: "${LICENSE_EMAIL:-}"
     volumes:
       - runtime:/runtime:ro
